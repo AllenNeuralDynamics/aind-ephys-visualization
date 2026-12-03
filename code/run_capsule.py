@@ -191,6 +191,7 @@ def run() -> None:
 
         # use spike locations
         skip_drift = False
+        recording = None
         spike_locations_available = False
         # use spike locations
         analyzer_folder = None
@@ -288,7 +289,7 @@ def run() -> None:
                     vertical_lines  = np.cumsum(
                         [recording.get_num_samples(segment_index=i) 
                          for i in range(recording.get_num_segments() - 1)]
-                    ) / sampling_frequency
+                    ) / recording.sampling_frequency
             else:
                 num_segments = recording.get_num_segments()
                 vertical_lines = []
@@ -424,14 +425,19 @@ def run() -> None:
         else:
             logging.info(f"\tPreprocessed timeseries not avaliable")
 
-        fs = recording.sampling_frequency
+        if recording is None:
+            # drift recording could not be loaded: fall back to a timeseries layer
+            recording = next(iter(recording_full_loaded.values()), None)
+        if recording is None:
+            logging.info("\tNo recording could be loaded. Skipping traces")
+        num_segments_ts = recording.get_num_segments() if recording is not None else 0
         n_snippets_per_seg = visualization_params["timeseries"]["n_snippets_per_segment"]
 
         max_full_layers = len(recording_full_dict)
         max_proc_layers = len(recording_proc_dict) if recording_proc_dict is not None else 0
         max_num_layers = max(max_full_layers, max_proc_layers)
 
-        for segment_index in range(recording.get_num_segments()):
+        for segment_index in range(num_segments_ts):
             traces_figsize = (int(5 * max_num_layers), int(5 * n_snippets_per_seg))
             fig_ts, axs_ts = plt.subplots(
                 ncols=n_snippets_per_seg,
