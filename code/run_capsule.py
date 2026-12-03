@@ -594,11 +594,10 @@ def run() -> None:
                     data_process_spikesorting = json.load(f)
                     code_metadata = data_process_spikesorting.get("code")
                     if code_metadata:
-                        sorter_name = code_metadata["parameters"]["sorter_name"]
-                    elif "parameters" in data_process_spikesorting:
-                        sorter_name = data_process_spikesorting["parameters"]["sorter_name"]
+                        params = code_metadata.get("parameters")
                     else:
-                        sorter_name = "unknown"
+                        params = data_process_spikesorting.get("parameters")
+                    sorter_name = (params or {}).get("sorter_name", "unknown")
             else:
                 sorter_name = "unknown"
 
